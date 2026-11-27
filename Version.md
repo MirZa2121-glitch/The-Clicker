@@ -19,3 +19,10 @@
 # Version APATCH v2.1.1
 
 - Bug fix
+
+# Version APATCH v3.2.2 
+
+- Bug fix
+- Aded store for new Lighter ball
+- Now all earned points can be exchanged in the store for new balls.
+- 

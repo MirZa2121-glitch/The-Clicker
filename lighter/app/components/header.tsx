@@ -1,7 +1,7 @@
 'use client';
 
 import Link from "next/link";
-import { ModalWin, SettingWin } from "./modalWin";
+import { ModalWin, SettingWin, StoreWin } from "./modalWin";
 import { useLanguage } from "./language";
 
 const Header = function() {
@@ -21,6 +21,7 @@ const Header = function() {
                 <div>
                     <nav id="main-navigation" aria-label={text.navigation}>
                         <ul className="flex items-center gap-10">
+                            <StoreWin />
                             <SettingWin/>
                             <ModalWin />
                         </ul>

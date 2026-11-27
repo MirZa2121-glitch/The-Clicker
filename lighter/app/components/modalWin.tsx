@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useLanguage } from "./language";
 import '../globals.css';
+import { Canvas } from "@react-three/fiber";
+import { Suspense } from "react";
+import { buyModel, chooseModel, gameModels, useGameData } from "../modules/gameStore";
+import { Model3D } from "./model3D";
 
 export function ModalWin() {
     const [isOpen, setIsOpen] = useState(false);
@@ -129,6 +133,90 @@ export function SettingWin() {
                             type="button"
                             onClick={() => setIsOpen(false)}
                             className="mt-10 rounded-lg bg-black px-4 py-2 text-white cursor-pointer"
+                        >
+                            {text.close}
+                        </button>
+                    </section>
+                </div>
+            )}
+        </>
+    )
+}
+
+export function StoreWin() {
+    const [open, setIsOpen] = useState(false);
+    const { text } = useLanguage();
+    const { points, ownedModels, selectedModel } = useGameData();
+
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => setIsOpen(true)}
+                aria-label={text.store}
+                className="cursor-pointer hover:scale-[1.2] duration-150"
+            >
+                <img src='/assets/img/icon/store.svg' alt='store' className="w-12"/>
+            </button>
+
+            {open && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                    onClick={() => setIsOpen(false)}
+                >
+                    <section
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="store-modal-title"
+                        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <h2 id="store-modal-title" className="text-3xl font-bold">{text.store}</h2>
+                        <p className="py-3 text-lg font-semibold">{text.points}: {points}</p>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            {gameModels.map((model) => {
+                                const isOwned = ownedModels.includes(model.id);
+                                const isSelected = selectedModel === model.id;
+                                const canAfford = points >= model.price;
+
+                                return (
+                                    <article key={model.id} className="rounded-lg border p-3">
+                                        <div className="h-36">
+                                            <Canvas camera={{ position: [0, 0, 15] }}>
+                                                <ambientLight intensity={2} />
+                                                <directionalLight position={[3, 5, 5]} intensity={3} />
+                                                <Suspense fallback={null}>
+                                                    <Model3D modelId={model.id} />
+                                                </Suspense>
+                                            </Canvas>
+                                        </div>
+                                        <h3 className="font-bold">{model.name}</h3>
+                                        <p className="py-1">{model.price} {text.points}</p>
+                                        <button
+                                            type="button"
+                                            disabled={isSelected || (!isOwned && !canAfford)}
+                                            onClick={() => {
+                                                if (isOwned) chooseModel(model.id);
+                                                else buyModel(model.id, model.price);
+                                            }}
+                                            className="w-full rounded-lg bg-black px-3 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            {isSelected
+                                                ? text.selectedModel
+                                                : isOwned
+                                                    ? text.useModel
+                                                    : canAfford
+                                                        ? text.buyModel
+                                                        : text.notEnoughPoints}
+                                        </button>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen(false)}
+                            className="mt-5 rounded-lg bg-black px-4 py-2 text-white"
                         >
                             {text.close}
                         </button>

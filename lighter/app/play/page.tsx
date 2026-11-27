@@ -1,36 +1,18 @@
 'use client'
 
 import * as motion from "motion/react-client"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import Link from "next/link";
-import { Canvas, useFrame } from "@react-three/fiber"
-import { Bounds, Center, useGLTF } from "@react-three/drei"
-import type { Group } from "three"
+import { Canvas } from "@react-three/fiber"
 import { Suspense } from "react"
 import { useLanguage } from "../components/language";
-
-function AtomModel() {
-    const { scene } = useGLTF("/3D/atom.glb")
-    const modelRef = useRef<Group>(null)
-
-    useFrame((_, delta) => {
-        if (modelRef.current) modelRef.current.rotation.y += delta * 0.5
-    })
-
-    return (
-        <Bounds fit clip margin={1}>
-            <group ref={modelRef}>
-                <Center>
-                    <primitive object={scene} />
-                </Center>
-            </group>
-        </Bounds>
-    )
-}
+import { addPoints, useGameData } from "../modules/gameStore";
+import { Model3D } from "../components/model3D";
 
 export default function Game() {
     const [click, setClick] = useState(0)
     const { text } = useLanguage();
+    const { selectedModel } = useGameData();
 
     const forBtnBack = [
         {id: 1, href: '/'}
@@ -53,6 +35,7 @@ export default function Game() {
 
         const nextClick = click + increment
         setClick(nextClick)
+        addPoints(increment)
 
         if (click < 50 && nextClick >= 50) {
             setTimeout(() => {
@@ -134,11 +117,11 @@ export default function Game() {
                                 repeatType: 'reverse',
                                 ease: 'easeInOut',
                                 }}>
-                                    <Canvas camera={{ position: [0, 0, 15] }}>
+                                    <Canvas camera={{ position: [0, 0, 9] }}>
                                         <ambientLight intensity={3} />
                                         <directionalLight position={[1, 7, 3]} intensity={4} />
                                         <Suspense fallback={null}>
-                                            <AtomModel />
+                                            <Model3D modelId={selectedModel} />
                                         </Suspense>
                                     </Canvas>
                                 </motion.div>
